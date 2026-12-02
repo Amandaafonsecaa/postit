@@ -1,0 +1,449 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-postit-yellow: #F8E68B;
+  --color-postit-pink: #E59BAF;
+  --color-postit-orange: #ff7a00;
+  --color-postit-green: #2ce66b;
+  --color-postit-blue: #00d2ff;
+  --color-paper: #FFFDF5;
+  --color-ink: #252321;
+
+  --font-hand: 'Caveat', 'Bradley Hand', cursive;
+  --font-sans: 'Nunito', ui-rounded, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-postit-yellow);
+    color: var(--color-ink);
+  }
+
+  button {
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+}
+
+/* Respeita notch e barra inferior do iOS. */
+@utility p-safe {
+  padding: max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right))
+    max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+}
+
+@layer components {
+  /* Soft neo-brutalism: contorno grosso, canto macio e sombra dura. */
+  .brutal,
+  .btn,
+  .field {
+    border: 4px solid var(--color-ink);
+    border-radius: 18px;
+    box-shadow: 5px 5px 0 var(--color-ink);
+  }
+
+  .btn {
+    min-height: 3.25rem;
+    padding: 0.6rem 1.25rem;
+    font-size: 1.125rem;
+    font-weight: 900;
+  }
+
+  .btn,
+  .brutal-press {
+    transition:
+      translate 120ms,
+      box-shadow 120ms;
+  }
+
+  /* O botão afunda até encostar na própria sombra. */
+  :is(.btn, .brutal-press):active:not(:disabled) {
+    translate: 5px 5px;
+    box-shadow: 0 0 0 var(--color-ink);
+  }
+
+  :is(.btn, .paper-button):disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .welcome-button {
+    border-width: 2px;
+    border-radius: 12px;
+    transition: background-color 180ms ease, transform 120ms ease;
+  }
+
+  .welcome-button-primary {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .welcome-button-secondary {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  @media (hover: hover) {
+    .welcome-button-primary:hover {
+      background-color: color-mix(in srgb, var(--color-ink) 88%, var(--color-paper));
+    }
+
+    .welcome-button-secondary:hover {
+      background-color: color-mix(in srgb, var(--color-paper) 78%, var(--color-postit-yellow));
+    }
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 3.5rem;
+    margin-top: 0.35rem;
+    padding: 0.25rem 1rem;
+    background: #fff;
+    font-family: var(--font-hand);
+    font-size: 1.9rem;
+    font-weight: 700;
+  }
+
+  .field::placeholder {
+    color: #6b625c;
+  }
+
+  .paper-button {
+    --button-background: var(--color-paper);
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.875rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 0.75rem;
+    background-color: var(--button-background);
+    color: var(--color-ink);
+    box-shadow: 2px 2px 0 var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 900;
+    line-height: 1.5;
+    transition: background-color 150ms ease, translate 120ms ease, box-shadow 120ms ease;
+  }
+
+  .paper-button:active:not(:disabled) {
+    translate: 2px 2px;
+    box-shadow: 0 0 0 var(--color-ink);
+  }
+
+  .paper-button-pink {
+    --button-background: var(--color-postit-pink);
+  }
+
+  .back-arrow {
+    --back-inset: 20px;
+    position: fixed;
+    z-index: 10;
+    top: max(var(--back-inset), env(safe-area-inset-top));
+    left: max(var(--back-inset), env(safe-area-inset-left));
+    display: inline-grid;
+    width: 48px;
+    height: 44px;
+    place-items: center;
+    border-radius: 0.5rem;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  @media (width >= 48rem) {
+    .back-arrow {
+      --back-inset: 32px;
+    }
+  }
+
+  @media (width < 48rem) {
+    .p-safe.with-back-navigation {
+      padding-block: max(4.5rem, calc(env(safe-area-inset-top) + 3.25rem))
+        max(4.5rem, calc(env(safe-area-inset-bottom) + 3.25rem));
+    }
+  }
+
+  .back-arrow-tooltip {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    visibility: hidden;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .back-arrow:focus-visible .back-arrow-tooltip {
+    visibility: visible;
+  }
+
+  @media (hover: hover) {
+    .paper-button:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--button-background) 78%, var(--color-postit-yellow));
+    }
+
+    .back-arrow:hover svg {
+      translate: -2px;
+    }
+
+    .back-arrow:hover .back-arrow-tooltip {
+      visibility: visible;
+    }
+  }
+
+  :is(button, input):focus-visible {
+    outline: 4px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  .mascot-blink {
+    animation: mascot-blink 4.5s infinite;
+  }
+}
+
+@keyframes mascot-blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  97.5% {
+    transform: scaleY(0.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-blink {
+    animation: none;
+  }
+}
+
+/* ---------- Parede do quarto ---------- */
+
+@layer components {
+  .room {
+    --desk: clamp(5.25rem, 13dvh, 7.5rem);
+    --side: 0px;
+    --things: clamp(3.5rem, 12dvh, 6.5rem);
+    position: relative;
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+    overflow: clip;
+    background: #fff3d6;
+  }
+
+  .room-light {
+    position: absolute;
+    top: 4dvh;
+    left: 50%;
+    height: 78dvh;
+    translate: -50%;
+    pointer-events: none;
+  }
+
+  .room-side {
+    display: none;
+    position: absolute;
+    width: var(--side);
+    pointer-events: none;
+  }
+
+  .room-side-left {
+    top: 0;
+    left: 0;
+    height: calc(100dvh - var(--desk) - var(--things));
+  }
+
+  .room-side-right {
+    right: 0;
+    bottom: calc(var(--desk) - 0.5rem);
+    height: calc(100dvh - var(--desk));
+  }
+
+  /* As laterais só entram quando sobra parede de verdade para os post-its. */
+  @media (width >= 64rem) and (height >= 34rem) {
+    .room {
+      --side: min(23vw, 42dvh);
+    }
+
+    .room-side {
+      display: block;
+    }
+  }
+
+  .room-wall {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(0.75rem, 2.5dvh, 1.5rem);
+    margin-inline: var(--side);
+    padding: max(1.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+      calc(var(--desk) + var(--things)) max(1rem, env(safe-area-inset-left));
+  }
+
+  /* Etiqueta de papel presa com fita. */
+  .room-label {
+    position: relative;
+    max-width: min(100%, 26rem);
+    padding: 0.8rem 1.5rem 0.5rem;
+    border: 3px solid var(--color-ink);
+    background: var(--color-paper);
+    box-shadow: 5px 6px 0 #e6d0a6;
+    font-family: var(--font-hand);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    rotate: -1deg;
+  }
+
+  .room-label::before {
+    content: '';
+    position: absolute;
+    top: -0.75rem;
+    left: 50%;
+    width: 4.5rem;
+    height: 1.25rem;
+    border: 3px solid var(--color-ink);
+    background: #9db29b;
+    translate: -50%;
+    rotate: 2deg;
+  }
+
+  .room-label-title {
+    font-size: clamp(1.5rem, 3.6dvh, 2rem);
+    overflow-wrap: anywhere;
+  }
+
+  .room-notes-area {
+    position: relative;
+    display: grid;
+    width: 100%;
+    flex: 1;
+    place-items: center;
+  }
+
+  /* Altura visível da parede, sem contar o que os post-its fizerem crescer. */
+  .room-free-wall {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(100dvh - var(--desk) - var(--things) - clamp(8.5rem, 19dvh, 10.5rem));
+    pointer-events: none;
+  }
+
+  .wall-notes {
+    display: grid;
+    justify-content: center;
+  }
+
+  .wall-notes > li {
+    width: var(--note);
+    height: var(--note);
+  }
+
+  .wall-note {
+    --note-color: #f8e68b;
+    --note-glue: #eed873;
+    --note-back: #fdf5c9;
+    position: relative;
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    color: var(--color-ink);
+    font-family: var(--font-hand);
+    font-size: calc(var(--note) * 0.48);
+    font-weight: 700;
+    line-height: 1;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .wall-note[data-color='pink'] {
+    --note-color: #e59baf;
+    --note-glue: #d98aa0;
+    --note-back: #f6d3dc;
+  }
+
+  .wall-note[data-next] {
+    cursor: pointer;
+  }
+
+  .wall-note-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* Mesmo contorno do cenário em qualquer tamanho de papel. */
+  .note-line {
+    stroke-width: 3px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .room-desk {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    display: grid;
+    height: var(--desk);
+    place-items: center;
+    border-top: 4px solid var(--color-ink);
+    background:
+      linear-gradient(var(--color-ink) 0 0) 0 1.1rem / 100% 3px no-repeat,
+      linear-gradient(#d4b698 0 0) 0 0 / 100% 1.1rem no-repeat,
+      #c5a485;
+    padding-top: 1.1rem;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .room-desk-things {
+    position: absolute;
+    pointer-events: none;
+    bottom: calc(100% - 0.9rem);
+    left: max(1rem, 5vw);
+    height: var(--things);
+  }
+
+  /* Plaquinha de papel na frente da escrivaninha. */
+  .room-tag {
+    min-height: 2.75rem;
+    padding: 0.2rem 1.1rem;
+    border: 3px solid var(--color-ink);
+    background: #f1dfc3;
+    box-shadow: 4px 4px 0 #a58466;
+    font-family: var(--font-hand);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1;
+    rotate: 1deg;
+    transition: background-color 150ms ease;
+  }
+
+  @media (hover: hover) {
+    .room-tag:hover {
+      background: var(--color-paper);
+    }
+  }
+}
