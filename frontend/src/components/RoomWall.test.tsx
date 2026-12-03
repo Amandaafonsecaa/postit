@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { useChallengeStorage } from '../hooks/useChallengeStorage'
 import { clearChallenge } from '../utils/storage'
 import { RoomWall } from './RoomWall'
@@ -63,22 +63,47 @@ describe('RoomWall', () => {
     await waitFor(() => expect(notes()).toHaveLength(6), { timeout: 3000 })
   })
 
-  it('só recomeça depois de confirmar', () => {
-    open(7, 3)
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
-    fireEvent.click(screen.getByRole('button', { name: 'Começar de novo' }))
-    expect(saved().currentDay).toBe(3)
-    confirm.mockReturnValue(true)
-    fireEvent.click(screen.getByRole('button', { name: 'Começar de novo' }))
-    expect(localStorage.getItem(KEY)).toBeNull()
+  it('cola de volta só o último post-it arrancado', async () => {
+    open(21, 12)
+    fireEvent.click(screen.getByRole('button', { name: 'Colar o dia 11 de volta' }))
+    expect(saved().currentDay).toBe(11)
+    expect(screen.getByRole('button', { name: 'Dia 11, arrancar post-it' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Colar o dia 10 de volta' })).toBeTruthy()
   })
 
-  it('com a parede vazia, recomeça sem pedir confirmação', () => {
+  it('sem nada arrancado não oferece colar de volta, e o foco não se perde', () => {
+    open(7, 2)
+    fireEvent.click(screen.getByRole('button', { name: 'Colar o dia 1 de volta' }))
+    expect(screen.queryByRole('button', { name: /de volta$/ })).toBeNull()
+    expect(document.activeElement?.textContent).toBe('1')
+  })
+
+  it('recomeçar abre as opções e desistir não muda nada', async () => {
+    open(7, 3)
+    const restart = screen.getByRole('button', { name: 'Começar de novo' })
+    fireEvent.click(restart)
+    expect(screen.getByRole('dialog', { name: 'Começar de novo?' })).toBeTruthy()
+    expect(document.activeElement?.textContent).toBe('Continuar como está')
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(document.activeElement).toBe(restart)
+    expect(saved().currentDay).toBe(3)
+  })
+
+  it('reinicia os post-its do mesmo desafio', async () => {
+    open(7, 3)
+    fireEvent.click(screen.getByRole('button', { name: 'Começar de novo' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Reiniciar este desafio/ }))
+    expect(saved()).toMatchObject({ currentDay: 1, totalDays: 7, status: 'active' })
+    expect(notes()).toHaveLength(7)
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('com a parede vazia também dá para criar outro desafio, sem perder o nome', () => {
     open(7, 8)
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     expect(notes()).toHaveLength(0)
-    fireEvent.click(screen.getByRole('button', { name: 'Começar novo desafio' }))
-    expect(confirm).not.toHaveBeenCalled()
-    expect(localStorage.getItem(KEY)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Começar de novo' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Criar outro desafio/ }))
+    expect(saved()).toMatchObject({ userName: 'Nina', totalDays: 0, status: 'onboarding' })
   })
 })

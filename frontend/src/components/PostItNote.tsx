@@ -26,6 +26,9 @@ export function PostItNote({ day, isNext, onTear }: PostItNoteProps) {
   const curl = isNext ? 27 : curls[(day - 1) % curls.length]
   const mirrored = !isNext && day % 3 === 0
 
+  // Repouso completo: um papel colado de volta no meio da queda retorna daqui.
+  const placed = { rotate: tilt, y: nudges[(day - 1) % nudges.length], x: 0, rotateX: 0, scale: 1, opacity: 1, zIndex: 0 }
+
   const shape = (path: (c: number) => string) => ({
     initial: false as const,
     variants: { rest: { d: path(curl) }, peel: { d: path(isNext ? 42 : curl) } },
@@ -41,8 +44,10 @@ export function PostItNote({ day, isNext, onTear }: PostItNoteProps) {
       className="wall-note"
       data-next={isNext || undefined}
       data-color={day % 2 ? 'yellow' : 'pink'}
-      style={{ rotate: tilt, y: nudges[(day - 1) % nudges.length], transformPerspective: 700, originY: 0 }}
-      initial={false}
+      style={{ transformPerspective: 700, originY: 0 }}
+      variants={{ away: { ...placed, scale: 1.35, opacity: 0, y: -24 }, rest: placed, peel: placed }}
+      transition={spring}
+      initial="away"
       animate="rest"
       whileHover="peel"
       whileFocus="peel"

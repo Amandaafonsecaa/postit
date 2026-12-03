@@ -1,8 +1,9 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ChallengeStore } from '../hooks/useChallengeStorage'
 import { fitNotes } from '../utils/fitNotes'
 import { PostItNote } from './PostItNote'
+import { RestartDialog } from './RestartDialog'
 import { Bookshelf, DeskThings, PersonalBoard, WindowLight } from './RoomScenery'
 
 interface RoomWallProps {
@@ -12,8 +13,11 @@ interface RoomWallProps {
 }
 
 export function RoomWall({ store, reveal }: RoomWallProps) {
-  const { userName, challengeTitle, totalDays, currentDay, status } = store.challenge
-  const isEmpty = status === 'completed'
+  const { userName, challengeTitle, totalDays, currentDay } = store.challenge
+  const [flash, setFlash] = useState(0)
+  const prefersCalm = useReducedMotion()
+  const [isChoosingRestart, setIsChoosingRestart] = useState(false)
+  const lastTorn = currentDay - 1
 
   const freeWall = useRef<HTMLDivElement>(null)
   const notesList = useRef<HTMLOListElement>(null)
@@ -61,10 +65,15 @@ export function RoomWall({ store, reveal }: RoomWallProps) {
     store.completeDay(day)
   }
 
-  const restart = () => {
-    if (isEmpty || window.confirm('Começar de novo apaga o desafio atual. Continuar?')) {
-      store.resetChallenge()
-    }
+  const restore = () => {
+    // No dia 1 o próprio botão some; nos outros, o foco fica para desfazer mais de um.
+    shouldMoveFocus.current = lastTorn === 1
+    store.restoreDay(lastTorn)
+  }
+
+  const closeRestart = () => {
+    setIsChoosingRestart(false)
+    restartButton.current?.focus({ preventScroll: true })
   }
 
   return (
@@ -77,7 +86,7 @@ export function RoomWall({ store, reveal }: RoomWallProps) {
       >
         <WindowLight />
         <PersonalBoard />
-        <Bookshelf />
+        <Bookshelf onFlash={() => setFlash((count) => count + 1)} />
 
         <div className="room-wall">
           <header className="room-label">
@@ -125,11 +134,45 @@ export function RoomWall({ store, reveal }: RoomWallProps) {
 
         <div className="room-desk">
           <DeskThings />
-          <button ref={restartButton} type="button" className="room-tag" onClick={restart}>
-            {isEmpty ? 'Começar novo desafio' : 'Começar de novo'}
-          </button>
+          <div className="room-tags">
+            {lastTorn > 0 && (
+              <button type="button" className="room-tag" onClick={restore}>
+                Colar o dia {lastTorn} de volta
+              </button>
+            )}
+            <button ref={restartButton} type="button" className="room-tag" onClick={() => setIsChoosingRestart(true)}>
+              Começar de novo
+            </button>
+          </div>
         </div>
       </motion.main>
+
+      <AnimatePresence>
+        {isChoosingRestart && (
+          <RestartDialog
+            totalDays={totalDays}
+            onRestart={() => {
+              store.restartChallenge()
+              closeRestart()
+            }}
+            onCreateNew={store.startNewChallenge}
+            onClose={closeRestart}
+          />
+        )}
+      </AnimatePresence>
+
+      {flash > 0 && (
+        <motion.div
+          key={flash}
+          aria-hidden
+          data-testid="camera-flash"
+          className="camera-flash"
+          initial={{ opacity: prefersCalm ? 0.35 : 0.95 }}
+          animate={{ opacity: 0 }}
+          transition={{ duration: 0.55, ease: 'easeOut' }}
+          onAnimationComplete={() => setFlash(0)}
+        />
+      )}
     </div>
   )
 }

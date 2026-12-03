@@ -141,13 +141,63 @@ describe('useChallengeStorage', () => {
     expect(result.current.challenge).toMatchObject({ status: 'completed', currentDay: 2 })
   })
 
-  it('reiniciar descarta o progresso salvo', () => {
-    const first = start(7)
-    act(() => first.result.current.resetChallenge())
-    expect(first.result.current.challenge.status).toBe('onboarding')
+  it('cola de volta só o último post-it arrancado, mesmo com toque duplo', () => {
+    const { result } = start(7)
+    for (const day of [1, 2, 3]) act(() => result.current.completeDay(day))
+    act(() => result.current.restoreDay(1))
+    expect(result.current.challenge.currentDay).toBe(4)
+    act(() => {
+      result.current.restoreDay(3)
+      result.current.restoreDay(3)
+    })
+    expect(result.current.challenge.currentDay).toBe(3)
+  })
+
+  it('não há o que colar de volta antes do primeiro dia', () => {
+    const { result } = start(7)
+    act(() => result.current.restoreDay(0))
+    expect(result.current.challenge.currentDay).toBe(1)
+  })
+
+  it('colar de volta o último dia reabre o desafio concluído', () => {
+    const { result } = start(1)
+    act(() => result.current.completeDay(1))
+    act(() => result.current.restoreDay(1))
+    expect(result.current.challenge).toMatchObject({ status: 'active', currentDay: 1 })
+  })
+
+  it('reiniciar devolve todos os post-its e mantém o mesmo desafio', () => {
+    const first = start(2)
+    act(() => first.result.current.completeDay(1))
+    act(() => first.result.current.markHalfwayCelebrated())
+    act(() => first.result.current.completeDay(2))
+    act(() => first.result.current.restartChallenge())
     first.unmount()
     const { result } = renderHook(() => useChallengeStorage())
-    expect(result.current.challenge.status).toBe('onboarding')
+    expect(result.current.challenge).toMatchObject({
+      userName: 'Nina',
+      challengeTitle: 'Ler',
+      totalDays: 2,
+      currentDay: 1,
+      halfwayCelebrated: false,
+      status: 'active',
+    })
+  })
+
+  it('criar outro desafio apaga o atual, mas lembra o nome', () => {
+    const first = start(7)
+    act(() => first.result.current.completeDay(1))
+    act(() => first.result.current.startNewChallenge())
+    first.unmount()
+    const { result } = renderHook(() => useChallengeStorage())
+    expect(result.current.challenge).toMatchObject({
+      userName: 'Nina',
+      challengeTitle: '',
+      totalDays: 0,
+      currentDay: 1,
+      startedAt: null,
+      status: 'onboarding',
+    })
   })
 
   it('acompanha mudanças feitas em outra aba', () => {

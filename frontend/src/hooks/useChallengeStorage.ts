@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ChallengeState } from '../types/challenge'
 import {
-  clearChallenge,
   loadChallenge,
   saveChallenge,
   subscribeToChallenge,
@@ -89,12 +88,30 @@ export function useChallengeStorage() {
     [commit],
   )
 
+  /** Desfaz um arranco por engano: só o último dia arrancado pode voltar. */
+  const restoreDay = useCallback(
+    (day: number) => {
+      const { status, currentDay } = latest.current
+      if ((status !== 'active' && status !== 'completed') || day < 1 || day !== currentDay - 1) return
+      commit({ currentDay: day, status: 'active' })
+    },
+    [commit],
+  )
+
   const markHalfwayCelebrated = useCallback(() => commit({ halfwayCelebrated: true }), [commit])
 
-  const resetChallenge = useCallback(() => {
-    clearChallenge()
-    show(initialChallenge)
-  }, [show])
+  /** Mesmo desafio, parede cheia outra vez. */
+  const restartChallenge = useCallback(() => {
+    const { status } = latest.current
+    if (status !== 'active' && status !== 'completed') return
+    commit({ currentDay: 1, halfwayCelebrated: false, status: 'active', startedAt: new Date().toISOString() })
+  }, [commit])
+
+  /** Volta à conversa já sabendo o nome. */
+  const startNewChallenge = useCallback(
+    () => commit({ ...initialChallenge, userName: latest.current.userName }),
+    [commit],
+  )
 
   const isHalfwayPending =
     challenge.totalDays >= 2 &&
@@ -111,8 +128,10 @@ export function useChallengeStorage() {
     reopenOnboarding,
     sealPledge,
     completeDay,
+    restoreDay,
     markHalfwayCelebrated,
-    resetChallenge,
+    restartChallenge,
+    startNewChallenge,
   }
 }
 
