@@ -108,7 +108,7 @@ export function FingerprintPledge({ userName, totalDays, onSealed, onBack }: Fin
       {!sealed && <BackButton onClick={onBack} />}
 
       <div className="relative mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center p-safe text-center with-back-navigation">
-        <Mascot mood={sealed ? 'excited' : 'proud'} className="w-[clamp(6.5rem,21dvh,10rem)]" />
+        <Mascot scene="cake" className="w-[clamp(8rem,26dvh,13rem)]" />
         <div aria-live="polite" className="mt-2 flex flex-col items-center gap-3">
           <h1 className="text-[clamp(2rem,5vw,3.25rem)] leading-[1.05] font-black tracking-tight text-balance">
             {sealed ? 'Combinado!' : 'Seu compromisso começa agora'}

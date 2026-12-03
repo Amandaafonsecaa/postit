@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { Mascot } from './Mascot'
 
 const sheets = ['#ff3b8d', '#2ce66b', '#ff7a00', '#00d2ff', '#ff3b8d']
 const CYCLE = 2.4
@@ -21,7 +22,7 @@ export function SpiralLoader() {
     <div
       role="status"
       aria-label="Carregando"
-      className="fixed inset-0 grid place-items-center overflow-hidden bg-postit-yellow"
+      className="fixed inset-0 flex flex-col items-center justify-center gap-10 overflow-hidden bg-postit-yellow [@media(height<36rem)]:flex-row [@media(height<36rem)]:gap-20"
     >
       {fallingLeaves.map(({ color, left, delay }, index) => (
         <motion.span
@@ -64,6 +65,10 @@ export function SpiralLoader() {
             <span key={index} className="h-9 w-3 rounded-full border-4 border-ink" />
           ))}
         </div>
+      </div>
+
+      <div aria-hidden className="relative grid size-52 shrink-0 place-items-center rounded-full bg-paper">
+        <Mascot scene="laptop" className="w-40" />
       </div>
     </div>
   )

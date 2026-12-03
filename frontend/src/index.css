@@ -39,22 +39,12 @@
 
 @layer components {
   /* Soft neo-brutalism: contorno grosso, canto macio e sombra dura. */
-  .brutal,
-  .btn,
-  .field {
+  .brutal {
     border: 4px solid var(--color-ink);
     border-radius: 18px;
     box-shadow: 5px 5px 0 var(--color-ink);
   }
 
-  .btn {
-    min-height: 3.25rem;
-    padding: 0.6rem 1.25rem;
-    font-size: 1.125rem;
-    font-weight: 900;
-  }
-
-  .btn,
   .brutal-press {
     transition:
       translate 120ms,
@@ -62,85 +52,468 @@
   }
 
   /* O botão afunda até encostar na própria sombra. */
-  :is(.btn, .brutal-press):active:not(:disabled) {
+  .brutal-press:active:not(:disabled) {
     translate: 5px 5px;
     box-shadow: 0 0 0 var(--color-ink);
   }
 
-  :is(.btn, .paper-button):disabled {
-    opacity: 0.45;
-    cursor: default;
+  /* ---------- Conversa com o mascote ---------- */
+  .chat-screen {
+    --line: 1.5px;
+    --screen: var(--visible-height, 100dvh);
+    --glide: 1s cubic-bezier(0.22, 1, 0.36, 1);
+    --chat-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    position: fixed;
+    top: var(--visible-top, 0);
+    right: 0;
+    left: 0;
+    display: flex;
+    height: var(--screen);
+    max-width: 84rem;
+    margin-inline: auto;
+    flex-direction: column;
+    align-items: center;
+    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
   }
 
-  .welcome-button {
-    border-width: 2px;
-    border-radius: 12px;
-    transition: background-color 180ms ease, transform 120ms ease;
+  .chat-screen .back-arrow {
+    translate: 0 var(--visible-top, 0);
   }
 
-  .welcome-button-primary {
-    background-color: var(--color-ink);
-    color: var(--color-paper);
+  /* Meio a meio na chegada; depois da primeira resposta, a conversa ganha espaço. */
+  .chat-stage {
+    display: grid;
+    width: 100%;
+    height: min(46vw, 23dvh);
+    flex-shrink: 0;
+    place-items: center;
+    transition: width var(--glide), height var(--glide);
   }
 
-  .welcome-button-secondary {
-    background-color: var(--color-paper);
-    color: var(--color-ink);
+  .chat-screen[data-stage='intro'] .chat-stage {
+    height: calc(50% - 0.5rem);
+  }
+
+  .chat-mascot {
+    display: grid;
+    width: min(46vw, 23dvh);
+    aspect-ratio: 1;
+    place-items: center;
+    transition: width var(--glide);
+    animation: mascot-arrive 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-paper);
+  }
+
+  .chat-mascot > svg {
+    width: 80%;
+  }
+
+  .chat-screen[data-stage='intro'] .chat-mascot {
+    width: min(76vw, 38dvh);
+  }
+
+  /* Teclado aberto no celular: o mascote encolhe para a conversa caber. */
+  .chat-screen[data-short] .chat-mascot {
+    width: 5.5rem;
+  }
+
+  .chat-screen[data-short] .chat-stage {
+    height: 5.5rem;
+  }
+
+  .chat-column {
+    display: flex;
+    width: 100%;
+    max-width: 52rem;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .chat-answer {
+    flex-shrink: 0;
+  }
+
+  /* Cresce com a conversa e só rola quando a tela enche. */
+  .chat-thread {
+    display: flex;
+    min-height: 0;
+    flex: 0 1 auto;
+    flex-direction: column;
+    padding: 1rem 0.75rem 1.5rem;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(37 35 33 / 0.35) transparent;
+  }
+
+  .chat-thread:focus-visible {
+    outline: 2px dashed var(--color-ink);
+    outline-offset: -2px;
+  }
+
+  @media (width >= 48rem) {
+    .chat-screen {
+      flex-direction: row;
+      justify-content: center;
+      gap: clamp(1.25rem, 3vw, 3rem);
+      padding-block: 1.5rem;
+    }
+
+    .chat-screen .chat-stage,
+    .chat-screen[data-short] .chat-stage {
+      width: 30%;
+      height: 100%;
+    }
+
+    .chat-screen[data-stage='intro'] .chat-stage {
+      width: calc(50% - clamp(0.625rem, 1.5vw, 1.5rem));
+    }
+
+    .chat-screen .chat-mascot,
+    .chat-screen[data-short] .chat-mascot {
+      width: min(100%, 68dvh);
+    }
+
+    .chat-screen[data-stage='intro'] .chat-mascot {
+      width: min(84%, 68dvh);
+    }
+
+    .chat-column {
+      width: auto;
+      height: 100%;
+    }
+  }
+
+  .chat-bubble {
+    position: relative;
+    max-width: 84%;
+    flex-shrink: 0;
+    margin-top: 0.3rem;
+    padding: 1rem 0.9rem;
+    border: var(--line) solid var(--color-ink);
+    border-radius: 13px;
+    background: var(--bubble);
+    font-family: var(--chat-font);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .chat-bubble[data-starts-turn] {
+    margin-top: 1rem;
+  }
+
+  .chat-bubble-mascot {
+    --bubble: var(--color-paper);
+    align-self: flex-start;
+  }
+
+  .chat-bubble-user {
+    --bubble: var(--color-postit-pink);
+    align-self: flex-end;
+  }
+
+  /* Arquivo na conversa: prévia da página em cima, nome do arquivo embaixo. */
+  .chat-bubble:has(> .contract) {
+    width: min(19rem, 84%);
+    padding: 0.35rem;
+  }
+
+  .contract {
+    display: block;
+    width: 100%;
+    border-radius: 9px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .contract-preview {
+    position: relative;
+    display: block;
+    height: 7.5rem;
+    padding: 0.9rem 1.5rem 0;
+    border-radius: 9px 9px 0 0;
+    background: #f6d3dc;
+    overflow: hidden;
+  }
+
+  .contract-page {
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.9rem 1.1rem;
+    background: #fff;
+    filter: blur(4px);
+  }
+
+  .contract-page i {
+    width: 100%;
+    height: 5px;
+    flex-shrink: 0;
+    background: rgb(37 35 33 / 0.5);
+  }
+
+  .contract-page i:first-child {
+    width: 45%;
+    height: 10px;
+    background: var(--color-ink);
+  }
+
+  .contract-page i:last-child {
+    width: 65%;
+  }
+
+  .contract-download {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border: var(--line) solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-paper);
+    translate: -50% -50%;
+    transition: background-color 150ms ease;
+  }
+
+  .contract-file {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.5rem 0.4rem;
+  }
+
+  .contract-file svg {
+    flex-shrink: 0;
+    fill: var(--color-postit-pink);
+  }
+
+  .contract-file strong,
+  .contract-file small {
+    display: block;
+    line-height: 1.3;
+  }
+
+  .contract-file strong {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .contract-file small {
+    color: #625c57;
+    font-size: 0.8125rem;
+    font-weight: 400;
   }
 
   @media (hover: hover) {
-    .welcome-button-primary:hover {
-      background-color: color-mix(in srgb, var(--color-ink) 88%, var(--color-paper));
-    }
-
-    .welcome-button-secondary:hover {
-      background-color: color-mix(in srgb, var(--color-paper) 78%, var(--color-postit-yellow));
+    .contract:hover .contract-download {
+      background: var(--color-postit-pink);
     }
   }
 
-  .field {
-    display: block;
-    width: 100%;
-    min-height: 3.5rem;
-    margin-top: 0.35rem;
-    padding: 0.25rem 1rem;
-    background: #fff;
-    font-family: var(--font-hand);
-    font-size: 1.9rem;
+  /* ---------- Área de resposta ---------- */
+  .composer {
+    display: flex;
+    /* Reservada também enquanto o mascote digita, para a conversa não pular. */
+    min-height: 6.25rem;
+    flex-shrink: 0;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin: 0 0.75rem 0.25rem;
+  }
+
+  /* Cartão único para opções e texto; a escolha dos dias tem visual próprio. */
+  .composer:is([data-expects='options'], [data-expects='text']),
+  .composer-card {
+    justify-content: center;
+    padding: 0.9rem;
+    border: var(--line) solid var(--color-ink);
+    border-radius: 18px;
+    background: var(--color-paper);
+    font-family: var(--chat-font);
+  }
+
+  .composer[data-expects] {
+    animation: answer-arrive 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .composer[data-expects='text'] {
+    min-height: 0;
+  }
+
+  .composer-hint {
+    color: #625c57;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .composer-error {
     font-weight: 700;
   }
 
-  .field::placeholder {
-    color: #6b625c;
+  .quick-replies {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.6rem;
   }
 
-  .paper-button {
-    --button-background: var(--color-paper);
-    display: inline-flex;
+  /* Aviãozinho cheio; o segundo traço é a dobra, na cor do botão. */
+  .send-icon {
+    fill: currentColor;
+  }
+
+  .send-icon path:last-child {
+    stroke: var(--color-postit-pink);
+  }
+
+  .composer-send[aria-disabled='true'] .send-icon path:last-child {
+    stroke: #f6d3dc;
+  }
+
+  .quick-reply {
     min-height: 2.75rem;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.25rem 0.875rem;
-    border: 2px solid var(--color-ink);
-    border-radius: 0.75rem;
-    background-color: var(--button-background);
-    color: var(--color-ink);
-    box-shadow: 2px 2px 0 var(--color-ink);
-    font-family: var(--font-sans);
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--color-ink);
+    border-radius: 14px;
+    background: var(--color-paper);
+    line-height: 1.25;
     font-size: 1rem;
-    font-weight: 900;
-    line-height: 1.5;
-    transition: background-color 150ms ease, translate 120ms ease, box-shadow 120ms ease;
+    font-weight: 500;
+    transition: background-color 150ms ease;
   }
 
-  .paper-button:active:not(:disabled) {
-    translate: 2px 2px;
-    box-shadow: 0 0 0 var(--color-ink);
+  /* A primeira opção é a principal; a saída alternativa ao texto, não. */
+  .composer-hint + .quick-replies > :first-child {
+    background: var(--color-postit-pink);
   }
 
-  .paper-button-pink {
-    --button-background: var(--color-postit-pink);
+  .quick-reply:active,
+  .composer-hint + .quick-replies > :first-child:active {
+    background: #d9849b;
+  }
+
+  .composer-form {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .composer-input {
+    width: 0;
+    min-height: 3rem;
+    flex: 1;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--color-ink);
+    border-radius: 14px;
+    background: var(--color-paper);
+    font-size: 1.0625rem;
+    font-weight: 500;
+  }
+
+  /* Frase já começada: só o número é escrito, sobre uma linha. */
+  .composer-sentence {
+    align-content: center;
+    line-height: 1.7;
+    cursor: text;
+  }
+
+  .composer-sentence input {
+    width: 3.25rem;
+    border-bottom: 2px solid var(--color-ink);
+    border-radius: 0;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  /* O contorno de foco fica na caixa inteira, como no campo do nome. */
+  .composer .composer-sentence input:focus-visible {
+    outline: none;
+  }
+
+  .composer-sentence:focus-within {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -1px;
+  }
+
+  .composer-input::placeholder {
+    color: #6b625c;
+    font-weight: 400;
+    opacity: 1;
+  }
+
+  .composer-send {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-postit-pink);
+    transition: scale 120ms ease, background-color 150ms ease;
+  }
+
+  .composer-send[aria-disabled='true'] {
+    background: #f6d3dc;
+  }
+
+  .composer-send:active:not([aria-disabled='true']) {
+    scale: 0.94;
+  }
+
+  .composer :is(.quick-reply, .composer-input, .composer-send):focus-visible {
+    outline-width: 3px;
+    outline-offset: 2px;
+  }
+
+  .composer .composer-input:focus-visible {
+    outline-width: 2px;
+    outline-offset: -1px;
+  }
+
+  @media (hover: hover) {
+    .quick-reply:hover {
+      background: #f9e3e8;
+    }
+
+    .composer-hint + .quick-replies > :first-child:hover {
+      background: #eab0c0;
+    }
+  }
+
+  .typing-dots {
+    display: inline-flex;
+    gap: 0.3rem;
+    padding-block: 0.45rem;
+  }
+
+  .typing-dots i {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-ink);
+    animation: typing-dot 900ms infinite ease-in-out;
+  }
+
+  .typing-dots i:nth-child(2) {
+    animation-delay: 130ms;
+  }
+
+  .typing-dots i:nth-child(3) {
+    animation-delay: 260ms;
   }
 
   .back-arrow {
@@ -189,10 +562,6 @@
   }
 
   @media (hover: hover) {
-    .paper-button:hover:not(:disabled) {
-      background-color: color-mix(in srgb, var(--button-background) 78%, var(--color-postit-yellow));
-    }
-
     .back-arrow:hover svg {
       translate: -2px;
     }
@@ -208,7 +577,70 @@
   }
 
   .mascot-blink {
+    transform-box: fill-box;
+    transform-origin: center;
     animation: mascot-blink 4.5s infinite;
+  }
+
+  .bear-face {
+    animation: bear-nod 4s ease-in-out infinite;
+  }
+
+  .bear-water {
+    animation: bear-water 700ms ease-in-out infinite;
+  }
+
+  .bear-spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bear-spark 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes mascot-arrive {
+  from {
+    opacity: 0;
+    scale: 0.88;
+  }
+}
+
+@keyframes answer-arrive {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    translate: 0;
+    opacity: 0.4;
+  }
+  30% {
+    translate: 0 -4px;
+    opacity: 1;
+  }
+}
+
+/* Em unidades do desenho vetorizado: 8 por pixel da ilustração pequena. */
+@keyframes bear-nod {
+  50% {
+    transform: translateY(14px);
+  }
+}
+
+@keyframes bear-water {
+  50% {
+    transform: translateY(16px);
+  }
+}
+
+@keyframes bear-spark {
+  50% {
+    transform: scale(0.55);
+    opacity: 0.25;
   }
 }
 
@@ -224,8 +656,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mascot-blink {
+  .mascot-blink,
+  .bear-face,
+  .bear-water,
+  .bear-spark,
+  .typing-dots i,
+  .chat-mascot,
+  .composer[data-expects] {
     animation: none;
+  }
+
+  .chat-stage,
+  .chat-mascot {
+    transition: none;
   }
 }
 
@@ -441,9 +884,181 @@
     transition: background-color 150ms ease;
   }
 
+  .room-tags {
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    gap: 0.9rem;
+    padding-inline: 0.75rem;
+  }
+
+  /* No celular as duas plaquinhas dividem a mesma linha. */
+  @media (width < 30rem) {
+    .room-tags {
+      gap: 0.6rem;
+    }
+
+    .room-tags > .room-tag {
+      padding-inline: 0.55rem;
+      font-size: min(1.15rem, 4.9vw);
+      white-space: nowrap;
+    }
+  }
+
+  .room-tag:nth-child(2) {
+    rotate: -1deg;
+  }
+
+  .restart-card {
+    display: grid;
+    width: min(100%, 26rem);
+    max-height: 100%;
+    gap: 0.9rem;
+    padding: 1.5rem;
+    border: 3px solid var(--color-ink);
+    border-radius: 18px;
+    background: var(--color-paper);
+    overflow-y: auto;
+  }
+
+  .restart-card h2 {
+    font-family: var(--font-hand);
+    font-size: 2.1rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .restart-option {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.9rem 1rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 14px;
+    background: var(--color-postit-yellow);
+    text-align: left;
+    transition: translate 150ms ease;
+  }
+
+  .restart-option[data-color='pink'] {
+    background: var(--color-postit-pink);
+  }
+
+  .restart-option strong {
+    font-size: 1.125rem;
+    font-weight: 900;
+  }
+
+  .restart-option span {
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .restart-keep {
+    min-height: 2.75rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
   @media (hover: hover) {
+    .restart-option:hover {
+      translate: 0 -2px;
+    }
+
     .room-tag:hover {
       background: var(--color-paper);
     }
+  }
+
+  /* As camadas não bloqueiam a parede; só os objetos recebem o ponteiro. */
+  .room-object {
+    pointer-events: auto;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .room-object:focus {
+    outline: none;
+  }
+
+  .room-object:focus-visible {
+    outline: 3px dashed var(--color-ink);
+    outline-offset: 4px;
+  }
+
+  .room-object-grab {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .room-object-grab:active {
+    cursor: grabbing;
+  }
+
+  .room-desk-things {
+    overflow: visible;
+  }
+
+  .camera-flash {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: #fff;
+    pointer-events: none;
+  }
+
+  .photo-focus {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+  }
+
+  .photo-focus-card {
+    width: min(84vw, 62dvh, 30rem);
+    padding: 1.4rem 1.4rem 4.5rem;
+    border: 4px solid var(--color-ink);
+    background: var(--color-paper);
+    box-shadow: 7px 8px 0 var(--color-ink);
+  }
+
+  .photo-focus-card > svg {
+    display: block;
+    width: 100%;
+  }
+
+  /* Ampliada, a foto mantém um traço próximo ao do resto do quarto. */
+  .photo-focus-photo > svg * {
+    stroke-width: 5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .photo-focus-ticket {
+    width: min(70vw, 46dvh, 22rem);
+    padding: 0;
+  }
+
+  .photo-focus-letter {
+    width: min(88vw, 30rem);
+    max-height: 86dvh;
+    padding: 2rem;
+    overflow-y: auto;
+  }
+
+  .letter {
+    display: grid;
+    gap: 1rem;
+    font-family: var(--font-hand);
+    font-size: clamp(1.4rem, 3.6dvh, 1.9rem);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .letter > :last-child {
+    text-align: right;
   }
 }

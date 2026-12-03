@@ -1,17 +1,36 @@
+import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
 
-export function SpeechBubble({ children }: { children: ReactNode }) {
+interface SpeechBubbleProps {
+  from: 'mascot' | 'user'
+  /** Primeira fala de uma sequência: ganha mais respiro em cima que as seguintes. */
+  startsTurn?: boolean
+  children: ReactNode
+}
+
+export function SpeechBubble({ from, startsTurn = true, children }: SpeechBubbleProps) {
   return (
-    <div
-      aria-live="polite"
-      className="brutal relative w-full border-2 bg-paper px-6 py-5 sm:px-7 sm:py-6 text-2xl leading-snug font-black text-balance sm:text-3xl"
+    <motion.div
+      className={`chat-bubble chat-bubble-${from}`}
+      data-starts-turn={startsTurn || undefined}
+      initial={{ opacity: 0, scale: 0.7, y: 20 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 340, damping: 28, opacity: { duration: 0.18 } }}
+      style={{ originX: from === 'mascot' ? 0 : 1, originY: 1 }}
     >
-      {/* Rabicho: aponta para baixo no celular e para o mascote, à esquerda, em telas largas. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -bottom-[11px] left-1/2 size-5 -translate-x-1/2 rotate-45 border-r-2 border-b-2 border-ink bg-paper md:top-1/2 md:bottom-auto md:-left-[11px] md:translate-x-0 md:-translate-y-1/2 md:rotate-[135deg]"
-      />
-      <span className="relative">{children}</span>
-    </div>
+      {children}
+    </motion.div>
+  )
+}
+
+export function TypingBubble() {
+  return (
+    <SpeechBubble from="mascot">
+      <span role="img" aria-label="Urso está digitando" className="typing-dots">
+        <i />
+        <i />
+        <i />
+      </span>
+    </SpeechBubble>
   )
 }
