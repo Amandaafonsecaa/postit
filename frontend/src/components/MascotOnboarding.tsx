@@ -149,7 +149,7 @@ export function MascotOnboarding({ store }: { store: ChallengeStore }) {
         ? 'Como é mesmo o seu nome?'
         : knowsMascot
           ? 'Eu sabia! Só me escapou uma coisa... qual é o seu nome?'
-          : 'Prazer! Eu sou o Urso. E você, qual é o seu nome?',
+          : 'Prazer! Eu sou o PoStep. E você, qual é o seu nome?',
     ],
     days: [
       isResumed
@@ -287,6 +287,13 @@ export function MascotOnboarding({ store }: { store: ChallengeStore }) {
         <div className="chat-mascot">
           <Mascot scene={scenes[spokenStep]} />
         </div>
+        {/* Cabeçalho de contato, só no celular; o "digitando" já é anunciado na conversa. */}
+        {step !== 'hello' && (
+          <div aria-hidden className="chat-contact">
+            <strong>PoStep</strong>
+            <span>{isTyping || isSendingContract ? 'digitando...' : 'online'}</span>
+          </div>
+        )}
       </div>
 
       <div className="chat-column">
@@ -295,7 +302,7 @@ export function MascotOnboarding({ store }: { store: ChallengeStore }) {
           {...growth}
           ref={thread}
           role="log"
-          aria-label="Conversa com o Urso"
+          aria-label="Conversa com o PoStep"
           tabIndex={0}
           className="chat-thread"
           onScroll={onScroll}

@@ -189,6 +189,93 @@
     }
   }
 
+  .chat-contact {
+    display: none;
+  }
+
+  /* No celular, a conversa vira um mensageiro: contato em cima, resposta embaixo. */
+  @media (width < 48rem) {
+    .chat-stage {
+      position: relative;
+      justify-items: start;
+    }
+
+    .chat-mascot {
+      --photo: min(76vw, 38dvh);
+      margin-left: calc((100% - var(--photo)) / 2);
+      overflow: hidden;
+      transition: width var(--glide), margin-left var(--glide);
+    }
+
+    .chat-screen[data-short] .chat-mascot {
+      --photo: 5.5rem;
+    }
+
+    .chat-mascot > svg {
+      transition: width var(--glide), translate var(--glide);
+    }
+
+    .chat-screen[data-stage='chat'] .chat-stage {
+      height: 3.5rem;
+    }
+
+    .chat-screen[data-stage='chat'] .chat-mascot {
+      --photo: 3.25rem;
+      width: var(--photo);
+      margin-left: calc(100% - var(--photo));
+    }
+
+    /* Foto de perfil: aproxima no rosto, que sumiria nesse tamanho. */
+    .chat-screen[data-stage='chat'] .chat-mascot > svg {
+      width: 165%;
+      max-width: none;
+      translate: 0 15%;
+    }
+
+    .chat-stage::after {
+      content: '';
+      position: absolute;
+      right: -1rem;
+      bottom: -0.6rem;
+      left: -1rem;
+      height: var(--line);
+      background: var(--color-ink);
+      opacity: 0;
+      transition: opacity 400ms ease 300ms;
+    }
+
+    .chat-screen[data-stage='chat'] .chat-stage::after {
+      opacity: 1;
+    }
+
+    .chat-contact {
+      position: absolute;
+      top: 50%;
+      right: 4rem;
+      display: grid;
+      font-family: var(--chat-font);
+      line-height: 1.25;
+      text-align: right;
+      translate: 0 -50%;
+      animation: contact-arrive 450ms ease 450ms backwards;
+    }
+
+    .chat-contact strong {
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+
+    .chat-contact span {
+      color: #625c57;
+      font-size: 0.875rem;
+    }
+
+    .chat-screen[data-stage='chat'] .chat-column {
+      justify-content: flex-end;
+      margin-top: 0.6rem;
+    }
+  }
+
   .chat-bubble {
     position: relative;
     max-width: 84%;
@@ -604,6 +691,12 @@
   }
 }
 
+@keyframes contact-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes answer-arrive {
   from {
     opacity: 0;
@@ -662,12 +755,15 @@
   .bear-spark,
   .typing-dots i,
   .chat-mascot,
+  .chat-contact,
   .composer[data-expects] {
     animation: none;
   }
 
   .chat-stage,
-  .chat-mascot {
+  .chat-stage::after,
+  .chat-mascot,
+  .chat-mascot > svg {
     transition: none;
   }
 }

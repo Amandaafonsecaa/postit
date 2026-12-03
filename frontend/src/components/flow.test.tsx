@@ -79,10 +79,10 @@ describe('MascotOnboarding', () => {
   it('mostra que ele está digitando antes de responder', async () => {
     render(<Conversation />)
     await click('Não, prazer!')
-    expect(screen.getByLabelText('Urso está digitando')).toBeTruthy()
+    expect(screen.getByLabelText('PoStep está digitando')).toBeTruthy()
     expect(screen.queryByLabelText(/seu nome/i)).toBeNull()
     await screen.findByLabelText(/seu nome/i, {}, patience)
-    expect(screen.queryByLabelText('Urso está digitando')).toBeNull()
+    expect(screen.queryByLabelText('PoStep está digitando')).toBeNull()
   })
 
   it('aceita outra duração e deixa o desafio em segredo', async () => {
@@ -149,6 +149,16 @@ describe('MascotOnboarding', () => {
     seen.push(scene())
     expect(seen).toEqual(['laptop', 'pour', 'cup', 'cup', 'cake'])
   }, 15000)
+
+  it('o contato se chama PoStep e mostra quando está digitando', async () => {
+    const { container } = render(<Conversation />)
+    const contact = () => container.querySelector('.chat-contact')?.textContent
+    await click('Não, prazer!')
+    expect(contact()).toBe('PoStepdigitando...')
+    await screen.findByLabelText(/seu nome/i, {}, patience)
+    expect(contact()).toBe('PoSteponline')
+    expect(chat()).toMatch(/Eu sou o PoStep/)
+  })
 
   it('leva o foco ao campo e não envia um nome só com espaços', async () => {
     render(<Conversation />)

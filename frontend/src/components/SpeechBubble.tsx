@@ -26,7 +26,7 @@ export function SpeechBubble({ from, startsTurn = true, children }: SpeechBubble
 export function TypingBubble() {
   return (
     <SpeechBubble from="mascot">
-      <span role="img" aria-label="Urso está digitando" className="typing-dots">
+      <span role="img" aria-label="PoStep está digitando" className="typing-dots">
         <i />
         <i />
         <i />
